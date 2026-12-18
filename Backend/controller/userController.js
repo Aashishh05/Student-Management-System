@@ -4,17 +4,43 @@ import { generateToken } from "../utils/jwt.js";
 
 export const register = async (req, res) => {
   try {
-    const { first_name, last_name, gender, phone, email, address, password } =
-      req.body;
+    console.log("🔥 REGISTER CONTROLLER HIT");
+    console.log("🔥 REQUEST BODY:", req.body);
+
+    const {
+      first_name,
+      last_name,
+      gender,
+      phone,
+      email,
+      address,
+      password,
+    } = req.body;
+
+    console.log("🔥 Extracted data:", {
+      first_name,
+      last_name,
+      phone,
+      email,
+      passwordExists: !!password,
+    });
 
     if (!first_name || !last_name || !phone || !email || !password) {
+      console.log("❌ Missing required fields");
+
       return res.status(400).json({
         success: false,
         message: "Missing Details",
       });
     }
 
-    const existingUser = await User.findOne({ email });
+    console.log("🔍 Checking existing user...");
+
+    const existingUser = await User.findOne({
+      $or: [{ email }, { phone }],
+    });
+
+    console.log("🔍 Existing user:", existingUser);
 
     if (existingUser) {
       return res.status(409).json({
@@ -23,7 +49,11 @@ export const register = async (req, res) => {
       });
     }
 
+    console.log("🔐 Hashing password...");
+
     const hashpassword = await bcrypt.hash(password, 10);
+
+    console.log("💾 Creating user...");
 
     const user = await User.create({
       first_name,
@@ -35,19 +65,28 @@ export const register = async (req, res) => {
       password: hashpassword,
     });
 
+    console.log("✅ USER CREATED:", user._id);
+
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
-      user,
+      user: {
+        id: user._id,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone: user.phone,
+      },
     });
   } catch (error) {
+    console.error("❌ REGISTER ERROR:", error);
+
     return res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
-
 export const login = async (req, res) => {
   try {
     // console.log(req.body)

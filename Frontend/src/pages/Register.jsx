@@ -39,6 +39,7 @@ const Register = () => {
   const handleSubmit = async (values, { resetForm }) => {
     setLoading(true);
     try {
+      console.log("Registering user with values:", values);
       const res = await api.post(`/users/register`, values);
       setSuccessMessage("User registered successfully!");
       resetForm();
@@ -173,7 +174,7 @@ const Register = () => {
               Already have an account?
               <span
                 className="font-bold cursor-pointer underline text-blue-500"
-                onClick={() => nav("/Login")}
+                onClick={() => nav("/")}
               >
                 Login
               </span>
